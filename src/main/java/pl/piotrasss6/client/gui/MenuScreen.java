@@ -350,6 +350,11 @@ public class MenuScreen extends Screen {
         toggleRow(c, "Powtarzaj co 30 s, gdy nadal niski", k.warnRepeat, () -> { k.warnRepeat = !k.warnRepeat; Config.dirty(); });
         button(c, lx, ly, lw, 16, "Pokaż testowe ostrzeżenie (zamknij menu, by zobaczyć)", false, Modules::testWarning);
         ly += 22;
+        label(c, "SWORD ANIMATION (zamach mieczem)");
+        stepper(c, "Pochylenie w spoczynku", k.swordIdle + "°", () -> { k.swordIdle = Math.max(-30, k.swordIdle - 5); Config.dirty(); }, () -> { k.swordIdle = Math.min(30, k.swordIdle + 5); Config.dirty(); });
+        stepper(c, "Kąt zamachu", k.swordAngle + "°", () -> { k.swordAngle = Math.max(30, k.swordAngle - 5); Config.dirty(); }, () -> { k.swordAngle = Math.min(150, k.swordAngle + 5); Config.dirty(); });
+        toggleRow(c, "Zastąp domyślny zamach", k.swordNoVanilla, () -> { k.swordNoVanilla = !k.swordNoVanilla; Config.dirty(); });
+        text(c, "Działa dla mieczy w pierwszej osobie (prawa/główna ręka).", lx, ly, MUTED); ly += 12;
         label(c, "ZOOM");
         stepper(c, "Przybliżenie", String.format(Locale.ROOT, "%.1fx", k.zoomFactor), () -> { k.zoomFactor = Math.max(1.5f, k.zoomFactor - .5f); Config.dirty(); }, () -> { k.zoomFactor = Math.min(12f, k.zoomFactor + .5f); Config.dirty(); });
         toggleRow(c, "Płynny zoom", k.zoomSmooth, () -> { k.zoomSmooth = !k.zoomSmooth; Config.dirty(); });

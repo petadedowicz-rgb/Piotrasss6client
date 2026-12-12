@@ -9,6 +9,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.SimpleOption;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -40,7 +41,8 @@ public final class Modules {
             new Def("crosshair", "Custom Crosshair", "Własny celownik (styl/rozmiar/kolor w Settings)", false),
             new Def("autogg", "Auto GG", "Wysyła wiadomość po wykryciu końca gry na czacie", false),
             new Def("freelook", "Freelook", "Przytrzymaj Left Alt i rozglądaj się bez obracania postaci", true),
-            new Def("armorwarning", "Armor Warning", "Ostrzeżenie na środku ekranu, gdy pancerz się kończy", true));
+            new Def("armorwarning", "Armor Warning", "Ostrzeżenie na środku ekranu, gdy pancerz się kończy", true),
+            new Def("swordanim", "Sword Animation", "Zamach mieczem: miecz stoi pionowo i przewraca się w bok (jak na nagraniu)", true));
 
     public static KeyBinding ZOOM, SPRINT, FULLBRIGHT, SS_FOLDER, SS_DELETE, FREELOOK;
 
@@ -182,21 +184,46 @@ public final class Modules {
     }
     public static void testWarning() { warn("! PANCERZ SIĘ KOŃCZY !", "Hełm: 12% wytrzymałości"); }
 
+    private static final Item[] lastItem = new Item[4];
+    private static final int[] lastDamage = new int[4], pend = new int[4];
+    private static Object lastPlayer;
+    private static boolean skipWarn;
+
+    private static boolean foundInInventory(MinecraftClient mc, Item it, int dmg) {
+        if (it == null) return false;
+        var inv = mc.player.getInventory();
+        for (int s = 0; s < inv.size(); s++) { ItemStack st = inv.getStack(s); if (st.getItem() == it && st.getDamage() == dmg) return true; }
+        ItemStack cur = mc.player.currentScreenHandler.getCursorStack();
+        return cur.getItem() == it && cur.getDamage() == dmg;
+    }
+
+    private static void resetArmorState() { Arrays.fill(low, false); Arrays.fill(pend, 0); Arrays.fill(lastPct, 100f); skipWarn = true; }
+
     private static void armorTick(MinecraftClient mc) {
-        if (!on("armorwarning")) { Arrays.fill(low, false); return; }
+        if (!on("armorwarning")) { resetArmorState(); return; }
+        // nowy gracz (respawn, zmiana wymiaru, wejście na serwer) lub śmierć: zeruj stan, żeby nie było fałszywych alarmów
+        if (mc.player != lastPlayer || !mc.player.isAlive()) { lastPlayer = mc.player; resetArmorState(); return; }
         long now = System.currentTimeMillis();
         for (int i = 0; i < 4; i++) {
             ItemStack s = mc.player.getEquippedStack(Hud.Armor.S[i]);
             boolean has = !s.isEmpty() && s.isDamageable();
             float p = has ? 100f * (s.getMaxDamage() - s.getDamage()) / s.getMaxDamage() : -1f;
             boolean isLow = has && p <= Config.I.warnPercent;
-            if (isLow && (!low[i] || (Config.I.warnRepeat && now - warnLast > 30000)))
+
+            // "zniszczony" tylko, gdy element zniknął BEZ otwierania ekwipunku i nie leży w ekwipunku/na kursorze
+            if (pend[i] > 0) {
+                if (has || mc.currentScreen != null || foundInInventory(mc, lastItem[i], lastDamage[i])) pend[i] = 0;
+                else if (--pend[i] == 0) warn("! PANCERZ ZNISZCZONY !", PIECE[i] + " się zepsuł");
+            } else if (!has && low[i] && lastPct[i] <= 5f && mc.currentScreen == null) {
+                pend[i] = 6;     // ~0,3 s na dojście pakietów z serwera
+            }
+
+            if (isLow && !skipWarn && (!low[i] || (Config.I.warnRepeat && now - warnLast > 30000)))
                 warn("! PANCERZ SIĘ KOŃCZY !", PIECE[i] + ": " + Math.round(p) + "% wytrzymałości");
-            else if (!has && low[i] && lastPct[i] <= 5f)
-                warn("! PANCERZ ZNISZCZONY !", PIECE[i] + " się zepsuł");
             low[i] = isLow;
-            if (has) lastPct[i] = p;
+            if (has) { lastPct[i] = p; lastItem[i] = s.getItem(); lastDamage[i] = s.getDamage(); }
         }
+        skipWarn = false;
     }
 
     private static void drawWarning(DrawContext c, MinecraftClient mc) {

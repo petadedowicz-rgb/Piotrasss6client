@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "pl.piotrasss6.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["SimpleOptionAccessor", "InGameHudMixin", "EntityMixin", "CameraMixin"],
+  "client": ["SimpleOptionAccessor"],
   "injectors": { "defaultRequire": 1 }
 }

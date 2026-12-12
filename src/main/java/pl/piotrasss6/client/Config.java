@@ -41,6 +41,9 @@ public final class Config {
     // ostrzeżenie o kończącym się pancerzu
     public int warnPercent = 15, warnSeconds = 5;
     public boolean warnRepeat = true;
+    // animacja miecza
+    public int swordIdle = 0, swordAngle = 90;
+    public boolean swordNoVanilla = true;
     // freelook
     public boolean freelookToggle = false, freelookThirdPerson = true;
     public List<String> ggPatterns = new ArrayList<>(List.of(

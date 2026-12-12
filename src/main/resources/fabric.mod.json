@@ -8,6 +8,6 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["pl.piotrasss6.client.Piotrasss6Client"] },
-  "mixins": ["piotrasss6client.mixins.json"],
+  "mixins": ["piotrasss6client.mixins.json", "piotrasss6client.optional.mixins.json"],
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
 }
