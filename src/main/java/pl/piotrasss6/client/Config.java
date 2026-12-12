@@ -42,7 +42,17 @@ public final class Config {
     public int warnPercent = 15, warnSeconds = 5;
     public boolean warnRepeat = true;
     // animacja miecza
-    public int swordIdle = 0, swordAngle = 90;
+    public int swordIdle = 35, swordAngle = 125;   // stopnie
+    public int swordScale = 60, swordX = -28, swordY = 20;   // skala w %, przesunięcie w setnych jednostki
+    public int swordDip = 20;    // ile % standardowego opuszczania przedmiotu po ataku zostaje (0 = wcale)
+    // zapisane układy ekwipunku
+    public Map<String, List<InventoryLayout.Entry>> layouts = new LinkedHashMap<>();
+    public String eqActive = "";
+    public boolean eqAuto = false;            // automatyczne układanie po otwarciu enderchestu
+    public int eqDelay = 2;                   // ticków między kliknięciami
+    public List<String> eqKeywords = new ArrayList<>(List.of("ender", "enderchest", "skrzynia endu"));
+    public int animTarget = 2;   // 0 miecze, 1 miecze i narzędzia, 2 wszystkie przedmioty
+    public int cfgRev = 0;
     public boolean swordNoVanilla = true;
     // freelook
     public boolean freelookToggle = false, freelookThirdPerson = true;
@@ -71,6 +81,12 @@ public final class Config {
         if (I.modules == null) I.modules = new LinkedHashMap<>();
         if (I.profiles == null) I.profiles = new LinkedHashMap<>();
         if (I.ggPatterns == null) I.ggPatterns = new ArrayList<>();
+        if (I.layouts == null) I.layouts = new LinkedHashMap<>();
+        if (I.eqKeywords == null) I.eqKeywords = new ArrayList<>();
+        if (I.eqActive == null) I.eqActive = "";
+        if (I.cfgRev < 2) {   // migracja: nowe domyślne ustawienia animacji miecza (starsze wartości dawały zły wygląd)
+            I.swordIdle = 35; I.swordAngle = 125; I.swordScale = 60; I.swordX = -28; I.swordY = 20; I.cfgRev = 2; dirty = true;
+        }
     }
 
     public static void dirty() { dirty = true; }

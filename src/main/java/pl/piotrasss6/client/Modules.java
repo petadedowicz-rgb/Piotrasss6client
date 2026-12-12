@@ -42,7 +42,8 @@ public final class Modules {
             new Def("autogg", "Auto GG", "Wysyła wiadomość po wykryciu końca gry na czacie", false),
             new Def("freelook", "Freelook", "Przytrzymaj Left Alt i rozglądaj się bez obracania postaci", true),
             new Def("armorwarning", "Armor Warning", "Ostrzeżenie na środku ekranu, gdy pancerz się kończy", true),
-            new Def("swordanim", "Sword Animation", "Zamach mieczem: miecz stoi pionowo i przewraca się w bok (jak na nagraniu)", true));
+            new Def("eqlayout", "Inventory Layout", "Zapisz układ ekwipunku i układaj go ze skrzyni/enderchestu (przyciski EQ w oknach)", true),
+            new Def("swordanim", "Item Animation", "Mały przedmiot w ręce + zamach: miecz/narzędzia/wszystko (jak na nagraniu)", true));
 
     public static KeyBinding ZOOM, SPRINT, FULLBRIGHT, SS_FOLDER, SS_DELETE, FREELOOK;
 

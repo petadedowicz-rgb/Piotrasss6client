@@ -332,6 +332,25 @@ public class MenuScreen extends Screen {
     private void settingsTab(DrawContext c, int x, int y, int w, int h) {
         beginScroll(c, x, y, w, h, 2);
         Config k = Config.I;
+        label(c, "EKWIPUNEK (zapisane układy)");
+        toggleRow(c, "Auto-układanie po otwarciu enderchestu", k.eqAuto, () -> { k.eqAuto = !k.eqAuto; Config.dirty(); });
+        stepper(c, "Opóźnienie kliknięć", k.eqDelay + " tick", () -> { k.eqDelay = Math.max(1, k.eqDelay - 1); Config.dirty(); }, () -> { k.eqDelay = Math.min(10, k.eqDelay + 1); Config.dirty(); });
+        button(c, lx, ly, lw, 16, "Zapisz bieżący ekwipunek jako nowy układ", true, () -> InventoryLayout.saveNew(client));
+        ly += 20;
+        for (String ln : new ArrayList<>(k.layouts.keySet())) {
+            boolean act = ln.equals(k.eqActive);
+            fill(c, lx, ly, lx + lw, ly + 16, PANEL2);
+            if (act) fill(c, lx, ly, lx + 2, ly + 16, YEL);
+            text(c, ln + " (" + k.layouts.get(ln).size() + " przedm.)", lx + 6, ly + 4, act ? YEL : TXT);
+            button(c, lx + lw - 88, ly + 1, 62, 14, act ? "Aktywny" : "Wybierz", false, () -> { k.eqActive = ln; Config.dirty(); });
+            button(c, lx + lw - 22, ly + 1, 20, 14, "X", false, () -> { k.layouts.remove(ln); if (ln.equals(k.eqActive)) k.eqActive = ""; Config.dirty(); });
+            ly += 18;
+        }
+        text(c, "W ekwipunku i skrzyni są przyciski 'EQ: zapisz' / 'EQ: ułóż' (prawy górny róg).", lx, ly, MUTED); ly += 11;
+        text(c, "Serwer może uznać szybkie klikanie za makro - zwiększ opóźnienie, jeśli blokuje.", lx, ly, MUTED); ly += 12;
+        label(c, "KOMPATYBILNOŚĆ");
+        boolean sodium = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
+        text(c, "Sodium: " + (sodium ? "wykryty - działa razem z klientem" : "nie wykryty (zalecany; wrzuć jego .jar na okno gry w MODS)"), lx, ly, sodium ? GRN : ORG); ly += 12;
         label(c, "TŁO MENU");
         stepper(c, "Motyw", THEMES[Math.floorMod(k.menuTheme, THEMES.length)], () -> { k.menuTheme = Math.floorMod(k.menuTheme - 1, THEMES.length); Config.dirty(); }, () -> { k.menuTheme = Math.floorMod(k.menuTheme + 1, THEMES.length); Config.dirty(); });
         stepper(c, "Przyciemnienie", k.menuDim + "%", () -> { k.menuDim = Math.max(0, k.menuDim - 10); Config.dirty(); }, () -> { k.menuDim = Math.min(100, k.menuDim + 10); Config.dirty(); });
@@ -350,11 +369,19 @@ public class MenuScreen extends Screen {
         toggleRow(c, "Powtarzaj co 30 s, gdy nadal niski", k.warnRepeat, () -> { k.warnRepeat = !k.warnRepeat; Config.dirty(); });
         button(c, lx, ly, lw, 16, "Pokaż testowe ostrzeżenie (zamknij menu, by zobaczyć)", false, Modules::testWarning);
         ly += 22;
-        label(c, "SWORD ANIMATION (zamach mieczem)");
-        stepper(c, "Pochylenie w spoczynku", k.swordIdle + "°", () -> { k.swordIdle = Math.max(-30, k.swordIdle - 5); Config.dirty(); }, () -> { k.swordIdle = Math.min(30, k.swordIdle + 5); Config.dirty(); });
-        stepper(c, "Kąt zamachu", k.swordAngle + "°", () -> { k.swordAngle = Math.max(30, k.swordAngle - 5); Config.dirty(); }, () -> { k.swordAngle = Math.min(150, k.swordAngle + 5); Config.dirty(); });
+        label(c, "ITEM ANIMATION (rozmiar i zamach przedmiotów)");
+        String[] targets = {"Tylko miecze", "Miecze i narzędzia", "Wszystkie przedmioty"};
+        stepper(c, "Zastosuj do", targets[k.animTarget % 3], () -> { k.animTarget = (k.animTarget + 2) % 3; Config.dirty(); }, () -> { k.animTarget = (k.animTarget + 1) % 3; Config.dirty(); });
+        stepper(c, "Rozmiar przedmiotu", k.swordScale + "%", () -> { k.swordScale = Math.max(20, k.swordScale - 5); Config.dirty(); }, () -> { k.swordScale = Math.min(120, k.swordScale + 5); Config.dirty(); });
+        stepper(c, "Pozycja w poziomie", "" + k.swordX, () -> { k.swordX = Math.max(-80, k.swordX - 4); Config.dirty(); }, () -> { k.swordX = Math.min(40, k.swordX + 4); Config.dirty(); });
+        stepper(c, "Pozycja w pionie", "" + k.swordY, () -> { k.swordY = Math.max(-40, k.swordY - 4); Config.dirty(); }, () -> { k.swordY = Math.min(80, k.swordY + 4); Config.dirty(); });
+        stepper(c, "Opuszczanie przy ataku", k.swordDip + "%", () -> { k.swordDip = Math.max(0, k.swordDip - 10); Config.dirty(); }, () -> { k.swordDip = Math.min(100, k.swordDip + 10); Config.dirty(); });
+        stepper(c, "Pochylenie w spoczynku", k.swordIdle + "°", () -> { k.swordIdle = Math.max(-60, k.swordIdle - 5); Config.dirty(); }, () -> { k.swordIdle = Math.min(90, k.swordIdle + 5); Config.dirty(); });
+        stepper(c, "Kąt zamachu", k.swordAngle + "°", () -> { k.swordAngle = Math.max(30, k.swordAngle - 5); Config.dirty(); }, () -> { k.swordAngle = Math.min(200, k.swordAngle + 5); Config.dirty(); });
+        button(c, lx, ly, lw, 16, "Przywróć domyślne ustawienia animacji", false, () -> { k.swordIdle = 35; k.swordAngle = 125; k.swordScale = 60; k.swordX = -28; k.swordY = 20; k.swordDip = 20; Config.dirty(); });
+        ly += 20;
         toggleRow(c, "Zastąp domyślny zamach", k.swordNoVanilla, () -> { k.swordNoVanilla = !k.swordNoVanilla; Config.dirty(); });
-        text(c, "Działa dla mieczy w pierwszej osobie (prawa/główna ręka).", lx, ly, MUTED); ly += 12;
+        text(c, "Działa w pierwszej osobie w głównej ręce; nie dotyczy map, kuszy i używania przedmiotów (jedzenie, łuk, tarcza).", lx, ly, MUTED); ly += 12;
         label(c, "ZOOM");
         stepper(c, "Przybliżenie", String.format(Locale.ROOT, "%.1fx", k.zoomFactor), () -> { k.zoomFactor = Math.max(1.5f, k.zoomFactor - .5f); Config.dirty(); }, () -> { k.zoomFactor = Math.min(12f, k.zoomFactor + .5f); Config.dirty(); });
         toggleRow(c, "Płynny zoom", k.zoomSmooth, () -> { k.zoomSmooth = !k.zoomSmooth; Config.dirty(); });

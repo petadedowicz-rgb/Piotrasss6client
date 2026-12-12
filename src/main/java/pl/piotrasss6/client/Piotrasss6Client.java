@@ -28,6 +28,7 @@ public class Piotrasss6Client implements ClientModInitializer {
         MENU = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.piotrasss6client.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.piotrasss6client"));
         Hud.init();
         Modules.init();
+        InventoryLayout.init();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (MENU.wasPressed()) if (mc.currentScreen == null) mc.setScreen(new MenuScreen(null));
         });
