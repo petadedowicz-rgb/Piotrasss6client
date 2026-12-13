@@ -1,10 +1,8 @@
 package pl.qynq.client;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.client.option.SimpleOption;
 
 import java.util.HashMap;
 
@@ -20,20 +18,24 @@ public final class Performance {
             {8, 6, 5, 2, 0, 0, 1, 2, 0, 0, 260},
             {12, 8, 10, 1, 1, 0, 3, 2, 1, 0, 260},
             {16, 12, 15, 0, 2, 1, 5, 4, 1, 0, 260}};
-    private static final ParticlesMode[] PART = {ParticlesMode.ALL, ParticlesMode.DECREASED, ParticlesMode.MINIMAL};
-    private static final CloudRenderMode[] CLOUD = {CloudRenderMode.OFF, CloudRenderMode.FAST, CloudRenderMode.FANCY};
-    private static final GraphicsMode[] GFX = {GraphicsMode.FAST, GraphicsMode.FANCY};
+    // opcje wyliczeniowe ustawiamy po numerze (ordinal), żeby nie zależeć od położenia klas w mappingach:
+    // cząsteczki: 0 wszystkie, 1 zmniejszone, 2 minimalne; chmury: 0 wył., 1 szybkie, 2 ładne; grafika: 0 szybka, 1 ładna
+    private static int ord(SimpleOption<?> opt) { return ((Enum<?>) opt.getValue()).ordinal(); }
 
-    private static int idx(Object[] a, Object v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return 0; }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setEnum(SimpleOption opt, int ordinal) {
+        Object[] all = ((Enum) opt.getValue()).getDeclaringClass().getEnumConstants();
+        opt.setValue(all[Math.max(0, Math.min(ordinal, all.length - 1))]);
+    }
 
     private static void backup(GameOptions o) {
         var b = new HashMap<String, Integer>();
         b.put("view", o.getViewDistance().getValue());
         b.put("sim", o.getSimulationDistance().getValue());
         b.put("ent", (int) Math.round(o.getEntityDistanceScaling().getValue() * 10));
-        b.put("part", idx(PART, o.getParticles().getValue()));
-        b.put("cloud", idx(CLOUD, o.getCloudRenderMode().getValue()));
-        b.put("gfx", Math.min(1, idx(GFX, o.getGraphicsMode().getValue())));
+        b.put("part", ord(o.getParticles()));
+        b.put("cloud", ord(o.getCloudRenderMode()));
+        b.put("gfx", Math.min(1, ord(o.getGraphicsMode())));
         b.put("blend", o.getBiomeBlendRadius().getValue());
         b.put("mip", o.getMipmapLevels().getValue());
         b.put("shadow", o.getEntityShadows().getValue() ? 1 : 0);
@@ -47,7 +49,7 @@ public final class Performance {
         if (o == null) return;
         int[] p = P[Math.floorMod(preset, P.length)];
         backup(o);
-        set(o, p[0], p[1], p[2], PART[p[3]], CLOUD[p[4]], GFX[p[5]], p[6], p[7], p[8] == 1, p[9] == 1, p[10]);
+        set(o, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8] == 1, p[9] == 1, p[10]);
         status = I18n.t("Zastosowano preset: ") + I18n.t(PRESETS[Math.floorMod(preset, P.length)]);
     }
 
@@ -55,19 +57,19 @@ public final class Performance {
         GameOptions o = mc.options;
         var b = Config.I.perfBackup;
         if (o == null || b == null || b.isEmpty()) { status = I18n.t("Brak zapisanych poprzednich ustawień."); return; }
-        set(o, b.get("view"), b.get("sim"), b.get("ent"), PART[b.get("part")], CLOUD[b.get("cloud")], GFX[b.get("gfx")],
+        set(o, b.get("view"), b.get("sim"), b.get("ent"), b.get("part"), b.get("cloud"), b.get("gfx"),
                 b.get("blend"), b.get("mip"), b.get("shadow") == 1, b.get("vsync") == 1, b.get("fps"));
         status = I18n.t("Przywrócono poprzednie ustawienia.");
     }
 
-    private static void set(GameOptions o, int view, int sim, int ent, ParticlesMode part, CloudRenderMode cloud, GraphicsMode gfx,
+    private static void set(GameOptions o, int view, int sim, int ent, int part, int cloud, int gfx,
                             int blend, int mip, boolean shadows, boolean vsync, int fps) {
         o.getViewDistance().setValue(view);
         o.getSimulationDistance().setValue(sim);
         o.getEntityDistanceScaling().setValue(ent / 10.0);
-        o.getParticles().setValue(part);
-        o.getCloudRenderMode().setValue(cloud);
-        o.getGraphicsMode().setValue(gfx);
+        setEnum(o.getParticles(), part);
+        setEnum(o.getCloudRenderMode(), cloud);
+        setEnum(o.getGraphicsMode(), gfx);
         o.getBiomeBlendRadius().setValue(blend);
         o.getMipmapLevels().setValue(mip);
         o.getEntityShadows().setValue(shadows);
