@@ -1,0 +1,10 @@
+{
+  "key.qynqclient.menu": "Ouvrir le menu QYNQ Client",
+  "key.qynqclient.freelook": "Freelook",
+  "key.qynqclient.zoom": "Zoom (maintenir)",
+  "key.qynqclient.sprint": "Basculer le sprint",
+  "key.qynqclient.fullbright": "Luminosité max",
+  "key.qynqclient.ss_folder": "Ouvrir le dossier des captures",
+  "key.qynqclient.ss_delete": "Supprimer la dernière capture (appuyer deux fois)",
+  "category.qynqclient": "QYNQ Client"
+}

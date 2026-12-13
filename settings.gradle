@@ -5,4 +5,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'piotrasss6-client'
+rootProject.name = 'qynq-client'

@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "pl.qynq.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["InGameHudMixin", "EntityMixin", "CameraMixin", "HeldItemRendererMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

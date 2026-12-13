@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "piotrasss6client",
+  "id": "qynqclient",
   "version": "${version}",
-  "name": "Piotrasss6 Client",
+  "name": "QYNQ Client",
   "description": "Klient Fabric: HUD, Mod Manager, Zoom, Fullbright, Toggle Sprint, Custom Crosshair, Auto GG i więcej.",
-  "authors": ["Piotrasss6"],
+  "authors": ["QYNQ"],
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["pl.piotrasss6.client.Piotrasss6Client"] },
-  "mixins": ["piotrasss6client.mixins.json", "piotrasss6client.optional.mixins.json"],
+  "entrypoints": { "client": ["pl.qynq.client.QynqClient"] },
+  "mixins": ["qynqclient.mixins.json", "qynqclient.optional.mixins.json"],
   "recommends": { "sodium": "*" },
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
 }

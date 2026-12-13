@@ -1,0 +1,10 @@
+{
+  "key.qynqclient.menu": "Otwórz menu QYNQ Client",
+  "key.qynqclient.freelook": "Freelook",
+  "key.qynqclient.zoom": "Zoom (przytrzymaj)",
+  "key.qynqclient.sprint": "Przełącz sprint",
+  "key.qynqclient.fullbright": "Fullbright",
+  "key.qynqclient.ss_folder": "Otwórz folder zrzutów",
+  "key.qynqclient.ss_delete": "Usuń ostatni zrzut (naciśnij dwa razy)",
+  "category.qynqclient": "QYNQ Client"
+}

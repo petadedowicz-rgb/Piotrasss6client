@@ -1,0 +1,10 @@
+{
+  "key.qynqclient.menu": "Open QYNQ Client menu",
+  "key.qynqclient.freelook": "Freelook",
+  "key.qynqclient.zoom": "Zoom (hold)",
+  "key.qynqclient.sprint": "Toggle Sprint",
+  "key.qynqclient.fullbright": "Fullbright",
+  "key.qynqclient.ss_folder": "Open screenshots folder",
+  "key.qynqclient.ss_delete": "Delete last screenshot (press twice)",
+  "category.qynqclient": "QYNQ Client"
+}

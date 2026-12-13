@@ -1,0 +1,10 @@
+{
+  "key.qynqclient.menu": "Открыть меню QYNQ Client",
+  "key.qynqclient.freelook": "Свободный обзор",
+  "key.qynqclient.zoom": "Зум (удерживать)",
+  "key.qynqclient.sprint": "Переключить бег",
+  "key.qynqclient.fullbright": "Полная яркость",
+  "key.qynqclient.ss_folder": "Открыть папку скриншотов",
+  "key.qynqclient.ss_delete": "Удалить последний скриншот (нажать дважды)",
+  "category.qynqclient": "QYNQ Client"
+}
