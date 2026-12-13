@@ -356,6 +356,26 @@ public class MenuScreen extends Screen {
             button(c, lx + (li % per) * (bw + 4), ly + (li / per) * 20, bw, 16, I18n.NAMES[li], code.equals(k.lang), () -> { k.lang = code; Config.dirty(); });
         }
         ly += 44;
+        label(c, "LOW FIRE (niski ogień)");
+        stepper(c, "Obniżenie ognia", k.lowFire + "%", () -> { k.lowFire = Math.max(0, k.lowFire - 5); Config.dirty(); }, () -> { k.lowFire = Math.min(80, k.lowFire + 5); Config.dirty(); });
+        hint(c, "Obniża ogień na ekranie, żeby mniej zasłaniał widok. Włącz moduł Low Fire w MODS.", MUTED);
+        label(c, "WYDAJNOŚĆ");
+        stepper(c, "Preset grafiki", Performance.PRESETS[Math.floorMod(k.perfPreset, 3)], () -> { k.perfPreset = (k.perfPreset + 2) % 3; Config.dirty(); }, () -> { k.perfPreset = (k.perfPreset + 1) % 3; Config.dirty(); });
+        button(c, lx, ly, lw, 16, "Zastosuj preset", true, () -> Performance.apply(client, k.perfPreset));
+        ly += 20;
+        button(c, lx, ly, lw, 16, "Przywróć poprzednie ustawienia", false, () -> Performance.restore(client));
+        ly += 22;
+        toggleRow(c, "Ogranicz FPS, gdy okno jest w tle", k.perfBgLimit, () -> { k.perfBgLimit = !k.perfBgLimit; Config.dirty(); });
+        hint(c, "Preset zmienia zasięg renderowania, cząsteczki, chmury i cienie. Poprzednie ustawienia są zapisywane.", MUTED);
+        if (!Performance.status.isEmpty()) hint(c, Performance.status, YEL);
+        hint(c, "Zalecane mody wydajnościowe (przeciągnij .jar na okno w MODS):", MUTED);
+        String[][] perfMods = {{"sodium", "Sodium"}, {"lithium", "Lithium"}, {"ferritecore", "FerriteCore"}, {"immediatelyfast", "ImmediatelyFast"}, {"entityculling", "Entity Culling"}, {"modernfix", "ModernFix"}};
+        for (String[] pm : perfMods) {
+            boolean has = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(pm[0]);
+            text(c, pm[1] + " - " + I18n.t(has ? "wykryty" : "brak"), lx + 6, ly, has ? GRN : ORG);
+            ly += 11;
+        }
+        ly += 4;
         label(c, "EKWIPUNEK (zapisane układy)");
         toggleRow(c, "Auto-układanie po otwarciu enderchestu", k.eqAuto, () -> { k.eqAuto = !k.eqAuto; Config.dirty(); });
         stepper(c, "Opóźnienie kliknięć", k.eqDelay + " tick", () -> { k.eqDelay = Math.max(1, k.eqDelay - 1); Config.dirty(); }, () -> { k.eqDelay = Math.min(10, k.eqDelay + 1); Config.dirty(); });

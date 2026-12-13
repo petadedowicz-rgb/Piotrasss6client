@@ -117,11 +117,18 @@ public final class Hud {
     static final class Text extends Element {
         final Lines f; String[] cur;
         Text(String id, String t, String d, float x, float y, boolean on, Lines f) { super(id, t, d, x, y, on); this.f = f; }
+        long lastNs; boolean lastEdit;
         boolean measure(MinecraftClient mc, boolean edit) {
-            cur = f.get(mc, edit);
-            if (cur == null || cur.length == 0) return false;
-            int w = 0; for (String s : cur) w = Math.max(w, mc.textRenderer.getWidth(s));
-            cw = w; ch = cur.length * 10 - 1; return true;
+            long now = System.nanoTime();
+            if (cur == null || edit != lastEdit || now - lastNs > 100_000_000L) {   // odświeżaj ~10x/s, nie co klatkę
+                lastNs = now; lastEdit = edit;
+                String[] n = f.get(mc, edit);
+                if (n == null || n.length == 0) { cur = null; return false; }
+                cur = n;
+                int w = 0; for (String s : cur) w = Math.max(w, mc.textRenderer.getWidth(s));
+                cw = w; ch = cur.length * 10 - 1;
+            }
+            return true;
         }
         void draw(DrawContext c, MinecraftClient mc, int x, int y, int col) {
             for (int i = 0; i < cur.length; i++) c.drawText(mc.textRenderer, cur[i], x, y + i * 10, col, true);

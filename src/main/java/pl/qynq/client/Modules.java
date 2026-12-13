@@ -42,6 +42,8 @@ public final class Modules {
             new Def("autogg", "Auto GG", "Wysyła wiadomość po wykryciu końca gry na czacie", false),
             new Def("freelook", "Freelook", "Przytrzymaj Left Alt i rozglądaj się bez obracania postaci", true),
             new Def("armorwarning", "Armor Warning", "Ostrzeżenie na środku ekranu, gdy pancerz się kończy", true),
+            new Def("lowfire", "Low Fire", "Niski ogień: ogień na ekranie zasłania mniej widoku", true),
+            new Def("performance", "Performance", "Limit FPS w tle i presety grafiki (Settings → WYDAJNOŚĆ)", true),
             new Def("eqlayout", "Inventory Layout", "Zapisz układ ekwipunku i układaj go ze skrzyni/enderchestu (przyciski EQ w oknach)", true),
             new Def("swordanim", "Item Animation", "Mały przedmiot w ręce i zamach: miecz/narzędzia/wszystko", true));
 
@@ -106,6 +108,7 @@ public final class Modules {
     // ---- tick ----
     private static void tick(MinecraftClient mc) {
         Config.tick();
+        Performance.tick(mc);
         Freelook.tick(mc);
         if (mc.player == null || mc.options == null) return;
         armorTick(mc);
@@ -161,6 +164,7 @@ public final class Modules {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.options == null) return;
         Freelook.stop(mc);
+        Performance.shutdown(mc);
         if (zoomActive) zoomStop(mc);
         if (fbApplied) applyFullbright(false);
     }
