@@ -47,8 +47,10 @@ public final class InventoryLayout {
             if (!(scr instanceof HandledScreen<?> hs) || scr instanceof CreativeInventoryScreen || !Modules.on("eqlayout")) return;
             if (!supported(hs.getScreenHandler())) return;
             var btns = Screens.getButtons(scr);
-            btns.add(ButtonWidget.builder(Text.literal(I18n.t("EQ: zapisz")), b -> saveActive(mc)).dimensions(w - 84, 4, 80, 16).build());
-            btns.add(ButtonWidget.builder(Text.literal(I18n.t("EQ: ułóż")), b -> start(mc, hs)).dimensions(w - 84, 22, 80, 16).build());
+            String saveLbl = I18n.t("Zapisz EQ"), arrLbl = I18n.t("Ułóż EQ");
+            int bw = Math.max(Math.max(mc.textRenderer.getWidth(saveLbl), mc.textRenderer.getWidth(arrLbl)) + 14, 84);   // szerokość dopasowana do napisu
+            btns.add(ButtonWidget.builder(Text.literal(saveLbl), b -> saveActive(mc)).dimensions(w - bw - 4, 4, bw, 18).build());
+            btns.add(ButtonWidget.builder(Text.literal(arrLbl), b -> start(mc, hs)).dimensions(w - bw - 4, 24, bw, 18).build());
             if (Config.I.eqAuto && hs.getScreenHandler() instanceof GenericContainerScreenHandler) {
                 String t = hs.getTitle().getString().toLowerCase(Locale.ROOT);
                 for (String kw : Config.I.eqKeywords) if (!kw.isBlank() && t.contains(kw.toLowerCase(Locale.ROOT))) { autoScreen = hs; pendingAuto = 10; break; }
@@ -98,7 +100,7 @@ public final class InventoryLayout {
     public static void start(MinecraftClient mc, HandledScreen<?> hs) {
         if (running || mc.player == null) return;
         List<Entry> want = Config.I.layouts.get(Config.I.eqActive);
-        if (want == null) { msg(mc, I18n.t("Brak zapisanego układu - najpierw kliknij 'EQ: zapisz'.")); return; }
+        if (want == null) { msg(mc, I18n.t("Brak zapisanego układu - najpierw kliknij 'Zapisz EQ'.")); return; }
         if (!hs.getScreenHandler().getCursorStack().isEmpty()) { msg(mc, I18n.t("Odłóż przedmiot z kursora i spróbuj ponownie.")); return; }
         ops.clear(); tried.clear(); missing.clear();
         screen = hs; running = true; clicks = 0; wait = 1;

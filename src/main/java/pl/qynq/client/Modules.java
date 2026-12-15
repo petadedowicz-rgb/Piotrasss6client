@@ -42,6 +42,7 @@ public final class Modules {
             new Def("autogg", "Auto GG", "Wysyła wiadomość po wykryciu końca gry na czacie", false),
             new Def("freelook", "Freelook", "Przytrzymaj Left Alt i rozglądaj się bez obracania postaci", true),
             new Def("armorwarning", "Armor Warning", "Ostrzeżenie na środku ekranu, gdy pancerz się kończy", true),
+            new Def("keycmds", "Key Commands", "Klawisze przypisane do komend i wiadomości (zakładka KLAWISZE)", true),
             new Def("lowfire", "Low Fire", "Niski ogień: ogień na ekranie zasłania mniej widoku", true),
             new Def("performance", "Performance", "Limit FPS w tle i presety grafiki (Settings → WYDAJNOŚĆ)", true),
             new Def("eqlayout", "Inventory Layout", "Zapisz układ ekwipunku i układaj go ze skrzyni/enderchestu (przyciski EQ w oknach)", true),
@@ -112,6 +113,7 @@ public final class Modules {
         Freelook.tick(mc);
         if (mc.player == null || mc.options == null) return;
         armorTick(mc);
+        KeyCommands.tick(mc);
         while (SPRINT.wasPressed()) { set("sprint", !on("sprint")); toast(mc, "Toggle Sprint", on("sprint")); }
         while (FULLBRIGHT.wasPressed()) { set("fullbright", !on("fullbright")); toast(mc, "Fullbright", on("fullbright")); }
         while (SS_FOLDER.wasPressed()) if (on("screenshots")) OsUtil.openFolder(screenshotDir());

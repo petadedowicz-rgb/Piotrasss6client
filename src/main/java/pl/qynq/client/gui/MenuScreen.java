@@ -21,7 +21,7 @@ public class MenuScreen extends Screen {
     private static final int[] BG_TOP = {0x0B0B0B, 0x2E2400, 0x001838, 0x240D3D, 0x3A0C0C, 0x0B2A14, 0x303030};
     private static final int[] BG_BOT = {0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x000000, 0x0C0C0C};
     private static final String[] ARMOR_TEXT = {"Wytrzymałość", "Procent", "Brak"};
-    private enum Tab { HUD("HUD"), MODS("MODY"), SETTINGS("USTAWIENIA"); final String label; Tab(String l) { label = l; } }
+    private enum Tab { HUD("HUD"), MODS("MODY"), SETTINGS("USTAWIENIA"), KEYS("KLAWISZE"); final String label; Tab(String l) { label = l; } }
     private static Tab last = Tab.HUD;
     private static String sel = "fps";
 
@@ -35,7 +35,7 @@ public class MenuScreen extends Screen {
     private long tabAt = t0;
     private final List<Hit> hits = new ArrayList<>();
     private Hit drag;
-    private final float[] scroll = new float[3];
+    private final float[] scroll = new float[4];
     private float contentH;
     private int mx, my, c1 = 0, c2 = 100000, lx, lw, ly, base, idx;
     private float fade = 1f;
@@ -47,6 +47,7 @@ public class MenuScreen extends Screen {
     private final float[] hsv = new float[3];
     private String hsvKey = "", hexText = "";
     private boolean hexFocus;
+    private int editIdx = -1, captureIdx = -1;   // edytowana komenda / przypisywany klawisz (zakładka KLAWISZE)
     private java.util.function.IntConsumer hexSetter;
 
     public MenuScreen(Screen parent) { super(Text.literal("QYNQ Client")); this.parent = parent; }
@@ -61,7 +62,7 @@ public class MenuScreen extends Screen {
     @Override public boolean shouldPause() { return false; }
     @Override public void renderBackground(DrawContext c, int a, int b, float d) {}
 
-    private void setTab(Tab t) { tab = t; last = t; tabAt = System.nanoTime(); searchFocus = false; Hud.editing = t == Tab.HUD; }
+    private void setTab(Tab t) { tab = t; last = t; tabAt = System.nanoTime(); searchFocus = false; editIdx = -1; captureIdx = -1; Hud.editing = t == Tab.HUD; }
 
     // ---------- pomocnicze rysowanie ----------
     private int a(int col) { int al = (int) ((col >>> 24) * fade); return (al << 24) | (col & 0xFFFFFF); }
@@ -77,7 +78,14 @@ public class MenuScreen extends Screen {
         boolean hov = over(x, y, w, h);
         fill(c, x, y, x + w, y + h, primary ? (hov ? 0xFFFFE655 : YEL) : (hov ? 0xFF2E2E2E : PANEL2));
         if (!primary) border(c, x, y, w, h, hov ? YEL : LINE);
-        text(c, label, x + (w - textRenderer.getWidth(label)) / 2, y + (h - 8) / 2, primary ? 0xFF000000 : TXT);
+        int tw = textRenderer.getWidth(label);
+        if (tw > w - 6) {   // za długi napis: zmniejsz, żeby nie był ucinany ani nie wychodził poza przycisk
+            float sc = Math.max(0.55f, (w - 6f) / tw);
+            var ms = c.getMatrices();
+            ms.push(); ms.translate(x + w / 2f, y + h / 2f, 0f); ms.scale(sc, sc, 1f);
+            text(c, label, -tw / 2, -4, primary ? 0xFF000000 : TXT);
+            ms.pop();
+        } else text(c, label, x + (w - tw) / 2, y + (h - 8) / 2, primary ? 0xFF000000 : TXT);
         hit(x, y, w, h, r, null);
     }
     private void toggle(DrawContext c, int x, int y, boolean on, Runnable r) {
@@ -99,14 +107,14 @@ public class MenuScreen extends Screen {
     private void label(DrawContext c, String s) { ly += 4; text(c, s, lx, ly, YEL); fill(c, lx, ly + 10, lx + lw, ly + 11, LINE); ly += 16; }
     private void stepper(DrawContext c, String name, String val, Runnable minus, Runnable plus) {
         name = I18n.t(name); val = I18n.t(val);
-        text(c, name, lx, ly + 4, MUTED);
+        text(c, trim(name, lw - 80), lx, ly + 4, MUTED);
         int bx = lx + lw - 70;
         button(c, bx, ly, 14, 14, "-", false, minus);
         text(c, val, bx + 14 + (42 - textRenderer.getWidth(val)) / 2, ly + 4, TXT);
         button(c, bx + 56, ly, 14, 14, "+", false, plus);
         ly += 18;
     }
-    private void toggleRow(DrawContext c, String name, boolean v, Runnable r) { text(c, name, lx, ly + 2, TXT); toggle(c, lx + lw - 28, ly, v, r); ly += 18; }
+    private void toggleRow(DrawContext c, String name, boolean v, Runnable r) { text(c, trim(name, lw - 36), lx, ly + 2, TXT); toggle(c, lx + lw - 28, ly, v, r); ly += 18; }
     private void swatches(DrawContext c, int cur, java.util.function.IntConsumer set) {
         for (int i = 0; i < SWATCH.length; i++) {
             int x = lx + i * 18, col = SWATCH[i];
@@ -185,7 +193,7 @@ public class MenuScreen extends Screen {
         fade = open;
         boolean hud = tab == Tab.HUD;
         panelH = hud ? height - 10 : Math.min(height - 20, 300);
-        panelW = hud ? Math.min(250, width - 10) : Math.min(440, width - 20);
+        panelW = hud ? Math.min(300, width - 10) : Math.min(440, width - 20);
         panelX = hud ? width - panelW - 5 : (width - panelW) / 2;
         panelY = (height - panelH) / 2 + (int) ((1 - open) * 14);
         if (!hud) backdrop(c);
@@ -214,7 +222,7 @@ public class MenuScreen extends Screen {
         // zawartość z animacją przełączania zakładki
         float tt = Math.min(1f, (now - tabAt) / 160e6f); fade = open * tt;
         int ix = panelX + 8, iy = panelY + HEADER + 6, iw = panelW - 18, ih = panelH - HEADER - 12;
-        switch (tab) { case HUD -> hudTab(c, ix, iy, iw, ih); case MODS -> modsTab(c, ix, iy, iw, ih); case SETTINGS -> settingsTab(c, ix, iy, iw, ih); }
+        switch (tab) { case HUD -> hudTab(c, ix, iy, iw, ih); case MODS -> modsTab(c, ix, iy, iw, ih); case SETTINGS -> settingsTab(c, ix, iy, iw, ih); case KEYS -> keysTab(c, ix, iy, iw, ih); }
     }
 
     /** Tło menu: gradient wybranego motywu; w menu głównym (brak świata) w pełni kryjące. */
@@ -345,6 +353,42 @@ public class MenuScreen extends Screen {
         ly += h + 3;
     }
 
+    // ---------- KLAWISZE (komendy pod klawiszami) ----------
+    private void keysTab(DrawContext c, int x, int y, int w, int h) {
+        beginScroll(c, x, y, w, h, 3);
+        List<KeyCommands.Bind> l = Config.I.keyCmds;
+        hint(c, "Przypisz klawisz do komendy (np. /spawn) lub wiadomości na czacie. Klawisz działa w grze, gdy nie masz otwartego okna.", MUTED);
+        hint(c, "Przy przypisywaniu: Esc anuluje, Backspace usuwa klawisz. W polu komendy Enter zatwierdza.", MUTED);
+        button(c, lx, ly, lw, 16, "Dodaj komendę", true, () -> { l.add(new KeyCommands.Bind()); editIdx = l.size() - 1; captureIdx = -1; Config.dirty(); });
+        ly += 24;
+        boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
+        for (int i = 0; i < l.size(); i++) {
+            final int idx = i;
+            KeyCommands.Bind b = l.get(i);
+            fill(c, lx, ly, lx + lw, ly + 22, PANEL2);
+            fill(c, lx, ly, lx + 2, ly + 22, b.enabled ? YEL : 0xFF555555);
+            toggle(c, lx + 6, ly + 5, b.enabled, () -> { b.enabled = !b.enabled; Config.dirty(); });
+            boolean cap = captureIdx == idx;
+            String kl = cap ? "Naciśnij klawisz..." : (b.key < 0 ? "Przypisz klawisz" : KeyCommands.keyName(b.key));
+            button(c, lx + 38, ly + 3, 100, 16, kl, cap, () -> { captureIdx = idx; editIdx = -1; });
+            int fx = lx + 144, fw = lw - 144 - 50;
+            boolean ed = editIdx == idx;
+            fill(c, fx, ly + 3, fx + fw, ly + 19, 0xFF0E0E0E);
+            border(c, fx, ly + 3, fw, 16, ed ? YEL : LINE);
+            boolean empty = b.command.isEmpty() && !ed;
+            String shown = empty ? I18n.t("/komenda lub wiadomość") : b.command + (ed && blink ? "_" : "");
+            if (textRenderer.getWidth(shown) > fw - 10) shown = textRenderer.trimToWidth(shown, fw - 10, true);   // pokaż koniec wpisywanego tekstu
+            text(c, shown, fx + 4, ly + 7, empty ? MUTED : TXT);
+            hit(fx, ly + 3, fw, 16, () -> { editIdx = idx; captureIdx = -1; }, null);
+            button(c, lx + lw - 46, ly + 3, 42, 16, "Usuń", false, () -> { l.remove(idx); editIdx = -1; captureIdx = -1; Config.dirty(); });
+            ly += 24;
+            String cf = KeyCommands.conflict(client, l, idx);
+            if (cf != null) { text(c, trim(cf, lw - 10), lx + 6, ly, ORG); ly += 11; }
+        }
+        ly += 6;
+        endScroll(c);
+    }
+
     // ---------- SETTINGS ----------
     private void settingsTab(DrawContext c, int x, int y, int w, int h) {
         beginScroll(c, x, y, w, h, 2);
@@ -390,7 +434,7 @@ public class MenuScreen extends Screen {
             button(c, lx + lw - 22, ly + 1, 20, 14, "X", false, () -> { k.layouts.remove(ln); if (ln.equals(k.eqActive)) k.eqActive = ""; Config.dirty(); });
             ly += 18;
         }
-        hint(c, "W ekwipunku i skrzyni są przyciski 'EQ: zapisz' / 'EQ: ułóż' (prawy górny róg).", MUTED);
+        hint(c, "W ekwipunku i skrzyni są przyciski 'Zapisz EQ' / 'Ułóż EQ' (prawy górny róg).", MUTED);
         hint(c, "Serwer może uznać szybkie klikanie za makro - zwiększ opóźnienie, jeśli blokuje.", MUTED);
         label(c, "KOMPATYBILNOŚĆ");
         boolean sodium = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
@@ -458,7 +502,7 @@ public class MenuScreen extends Screen {
     // ---------- wejście ----------
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (button != 0) return super.mouseClicked(x, y, button);
-        searchFocus = false; hexFocus = false;
+        searchFocus = false; hexFocus = false; editIdx = -1; captureIdx = -1;
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
             if (h.in(x, y)) { if (h.drag != null) { drag = h; h.drag.accept(x); } if (h.click != null) h.click.run(); return true; }
@@ -488,6 +532,11 @@ public class MenuScreen extends Screen {
         scroll[tab.ordinal()] -= (float) v * 14; return true;
     }
     @Override public boolean charTyped(char ch, int mods) {
+        if (editIdx >= 0 && editIdx < Config.I.keyCmds.size()) {
+            KeyCommands.Bind eb = Config.I.keyCmds.get(editIdx);
+            if (ch >= 32 && eb.command.length() < 100) { eb.command += ch; Config.dirty(); }
+            return true;
+        }
         if (hexFocus) {
             if (Character.digit(ch, 16) >= 0 && hexText.length() < 6) { hexText += Character.toUpperCase(ch); applyHex(); }
             return true;
@@ -496,6 +545,24 @@ public class MenuScreen extends Screen {
         return super.charTyped(ch, mods);
     }
     @Override public boolean keyPressed(int key, int scan, int mods) {
+        if (captureIdx >= 0) {   // przypisywanie klawisza do komendy
+            if (captureIdx < Config.I.keyCmds.size()) {
+                KeyCommands.Bind cb = Config.I.keyCmds.get(captureIdx);
+                if (key == GLFW.GLFW_KEY_BACKSPACE || key == GLFW.GLFW_KEY_DELETE) { cb.key = -1; Config.dirty(); }
+                else if (key != GLFW.GLFW_KEY_ESCAPE) { cb.key = key; Config.dirty(); }
+            }
+            captureIdx = -1; return true;
+        }
+        if (editIdx >= 0 && editIdx < Config.I.keyCmds.size()) {   // edycja treści komendy
+            KeyCommands.Bind eb = Config.I.keyCmds.get(editIdx);
+            if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) editIdx = -1;
+            else if (key == GLFW.GLFW_KEY_BACKSPACE && !eb.command.isEmpty()) { eb.command = eb.command.substring(0, eb.command.length() - 1); Config.dirty(); }
+            else if (key == GLFW.GLFW_KEY_V && (mods & GLFW.GLFW_MOD_CONTROL) != 0) {
+                String clip = client.keyboard.getClipboard().replaceAll("[\\r\\n]", " ");
+                eb.command = (eb.command + clip).substring(0, Math.min(100, (eb.command + clip).length())); Config.dirty();
+            }
+            return true;
+        }
         if (hexFocus) {
             if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) hexFocus = false;
             else if (key == GLFW.GLFW_KEY_BACKSPACE && !hexText.isEmpty()) hexText = hexText.substring(0, hexText.length() - 1);

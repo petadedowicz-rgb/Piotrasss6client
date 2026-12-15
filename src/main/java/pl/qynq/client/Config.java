@@ -54,6 +54,7 @@ public final class Config {
     public int animTarget = 2;   // 0 miecze, 1 miecze i narzędzia, 2 wszystkie przedmioty
     public int cfgRev = 0;
     public String lang = "pl";
+    public java.util.List<KeyCommands.Bind> keyCmds = new java.util.ArrayList<>();
     public int lowFire = 30;        // obniżenie ognia w setnych jednostki (30 = 0,3)
     public boolean perfBgLimit = true;
     public int perfPreset = 1;
@@ -92,6 +93,7 @@ public final class Config {
         if (I.eqKeywords == null) I.eqKeywords = new ArrayList<>();
         if (I.eqActive == null) I.eqActive = "";
         if (I.lang == null) I.lang = "pl";
+        if (I.keyCmds == null) I.keyCmds = new java.util.ArrayList<>();
         if (I.perfBackup == null) I.perfBackup = new HashMap<>();
         if (I.cfgRev < 2) {   // migracja: nowe domyślne ustawienia animacji miecza (starsze wartości dawały zły wygląd)
             I.swordIdle = 35; I.swordAngle = 125; I.swordScale = 60; I.swordX = -28; I.swordY = 20; I.cfgRev = 2; dirty = true;
